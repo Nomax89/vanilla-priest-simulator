@@ -1,0 +1,478 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>WoW Forever – Priester Gilden-Simulator</title>
+<style>
+:root{color-scheme:dark;--bg:#111b18;--panel:#1b2923;--panel2:#26382f;--line:#50614f;--txt:#f4f0e5;--muted:#bdc7b9;--gold:#d8b66a;--green:#a4c18a;--blue:#b7cba8;--red:#e59a8c}
+*{box-sizing:border-box}body{margin:0;background:
+radial-gradient(ellipse at 50% -20%,rgba(216,182,106,.13),transparent 48%),
+linear-gradient(145deg,#101a16 0%,#17251e 48%,#101812 100%);
+color:var(--txt);font:15px/1.55 system-ui,Segoe UI,Arial}
+main{max-width:1220px;margin:auto;padding:28px 17px 64px}h1{font-size:clamp(25px,4vw,36px);margin:0 0 4px}h2{font-size:19px;color:var(--gold);margin:0 0 14px}p{color:var(--muted)}
+.sub{color:var(--muted);margin:0 0 20px}.pill{display:inline-block;background:rgba(216,182,106,.18);border:1px solid rgba(216,182,106,.5);color:#f0d99f;font-size:12px;font-weight:800;padding:4px 10px;border-radius:20px}
+.panel{background:linear-gradient(150deg,rgba(31,46,37,.98),rgba(24,36,29,.98));border:1px solid rgba(216,182,106,.25);border-radius:15px;padding:19px;margin:15px 0;box-shadow:0 10px 24px rgba(0,0,0,.14)}
+.hero{display:flex;align-items:center;gap:17px;padding:19px 21px;margin:0 0 18px;border:1px solid rgba(216,182,106,.42);border-radius:18px;background:linear-gradient(110deg,rgba(63,83,56,.48),rgba(28,43,33,.88)),radial-gradient(circle at 90% 30%,rgba(216,182,106,.2),transparent 35%);box-shadow:0 14px 30px rgba(0,0,0,.2)}
+.crest{width:62px;height:62px;flex:0 0 62px;display:grid;place-items:center;border:2px solid var(--gold);border-radius:17px 17px 22px 22px;color:var(--gold);font-family:Georgia,serif;font-weight:900;font-size:33px;text-shadow:0 0 14px rgba(216,182,106,.35);background:rgba(11,19,14,.45)}
+.hero-kicker{color:var(--gold);font-size:11px;letter-spacing:.22em;font-weight:800}.hero h1{font-family:Georgia,serif;letter-spacing:.01em;font-size:clamp(25px,4vw,36px);margin:2px 0 0;text-shadow:0 2px 12px rgba(0,0,0,.24)}.hero .sub{margin:2px 0 0}
+.panel h2{font-family:Georgia,serif;letter-spacing:.01em}
+.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+label{display:block;font-size:12px;color:var(--muted);margin:0 0 5px}input,select{width:100%;padding:10px;background:#0e1827;color:var(--txt);border:1px solid var(--line);border-radius:8px;font-size:15px}input[type=checkbox]{width:auto;vertical-align:middle}
+button{padding:10px 14px;border:1px solid rgba(255,255,255,.08);border-radius:9px;background:linear-gradient(135deg,#e1c47f,#c7a65a);color:#1b261d;font-weight:800;cursor:pointer;margin:8px 7px 0 0;box-shadow:0 3px 9px rgba(0,0,0,.15)}
+button:hover{filter:brightness(1.08);transform:translateY(-1px)}
+button.secondary{background:#344963;color:var(--txt)}button.danger{background:#623b44;color:white}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:12px}.stat{background:linear-gradient(145deg,#2c4033,#22342a);padding:13px;border:1px solid rgba(164,193,138,.12);border-radius:11px;min-width:0}
+.stat small{display:block;color:var(--muted);font-size:12px}.stat strong{font-size:21px;color:var(--green);overflow-wrap:anywhere}
+.scroll{overflow-x:auto}table{width:100%;border-collapse:collapse;min-width:850px}td,th{padding:9px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}td:first-child,th:first-child{text-align:left}
+th{color:var(--muted);font-size:12px;position:sticky;top:0;background:var(--panel)}tr.best{background:#294637}tr.unavailable{opacity:.55}
+.hint{border-left:3px solid var(--gold);padding:10px 13px;background:#223249;border-radius:5px;color:var(--muted)}
+.talents{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}.muted{color:var(--muted);font-size:12px}
+.tabs{display:flex;gap:7px;flex-wrap:wrap}.tabs button{margin:0;background:#344963;color:var(--txt)}
+.hidden{display:none}.status{margin-top:10px;padding:10px 12px;border-radius:8px;background:#24364b;color:var(--muted)}
+.status.ok{border-left:3px solid var(--green)}.status.err{border-left:3px solid var(--red)}
+.rank-groups{display:grid;grid-template-columns:1fr;gap:9px;margin-top:12px}
+.rank-group{border:1px solid rgba(216,182,106,.22);border-radius:11px;background:rgba(15,25,19,.55);overflow:hidden}
+.rank-group summary{cursor:pointer;list-style:none;padding:13px 15px;display:flex;align-items:center;justify-content:space-between;gap:12px;font-weight:750;color:#f0d99f}
+.rank-group summary::-webkit-details-marker{display:none}
+.rank-group summary:after{content:"＋";font-size:18px;color:var(--gold);font-weight:500}
+.rank-group[open] summary:after{content:"−"}
+.rank-group summary:hover{background:rgba(216,182,106,.08)}
+.rank-meta{font-size:12px;color:var(--muted);font-weight:400}
+.rank-table-wrap{overflow-x:auto;padding:0 12px 12px}
+.rank-table{width:100%;border-collapse:collapse;min-width:880px}
+.rank-table th,.rank-table td{padding:8px 9px;border-bottom:1px solid rgba(160,180,160,.13);text-align:right;white-space:nowrap}
+.rank-table th:first-child,.rank-table td:first-child{text-align:left}
+.rank-table th{color:var(--muted);font-size:11px;background:transparent}
+.rank-table tr.recommended-rank{background:rgba(128,214,173,.10)}
+.rank-status{font-size:11px;padding:3px 7px;border-radius:20px;background:#314638;color:#c4e1b5}
+.rank-status.locked{background:#4b3434;color:#e8b3aa}
+.rank-disclaimer{font-size:12px;color:var(--muted);padding:0 15px 12px}
+
+.summary-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.summary-card{background:linear-gradient(145deg,#314838,#24372c);padding:15px;border:1px solid rgba(216,182,106,.2);border-radius:12px;box-shadow:inset 0 1px rgba(255,255,255,.025)}.summary-card small{display:block;color:var(--muted)}
+.summary-card strong{display:block;font-size:18px;color:var(--green);margin:3px 0}
+footer{color:var(--muted);font-size:12px;margin:20px 2px}
+@media(max-width:780px){.grid,.grid3,.stats,.talents,.summary-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:450px){.grid,.grid3,.stats,.talents,.summary-grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body><main>
+<header class="hero">
+<div class="crest">V</div>
+<div><div class="hero-kicker">VANILLA · GUILD EDITION</div>
+<h1>WoW Forever – Priester-Simulator</h1>
+<p class="sub">Heilungsoptimierung · Talentimport · Manahaushalt · Ohne Raidbuffs</p></div>
+</header>
+
+<section class="panel"><h2>1. Charakterprofil</h2><div class="grid">
+<div><label>Charaktername (optional)</label><input id="char" placeholder="Dein Name"></div>
+<div><label>Charakterstufe</label><input id="level" type="number" min="1" max="60" value="60"></div>
+<div><label>Maximales Mana</label><input id="mana" type="number" min="0" value="0"></div>
+<div><label>Intelligenz</label><input id="int" type="number" min="0" value="0"></div>
+<div><label>Willenskraft</label><input id="spirit" type="number" min="0" value="0"></div>
+<div><label>+Heilung (Ausrüstung)</label><input id="bonus" type="number" value="0"></div>
+<div><label>MP5</label><input id="mp5" type="number" min="0" value="0"></div>
+<div><label>Zauberkrit (%)</label><input id="crit" type="number" min="0" max="100" step=".1" value="0"></div>
+</div>
+<div class="tabs" style="margin-top:12px">
+<button onclick="saveLocal()">Im Browser speichern</button><button class="secondary" onclick="exportProfile()">Profil exportieren</button>
+<button class="secondary" onclick="$('importFile').click()">Profil importieren</button><button class="secondary" onclick="resetProfile()">Zurücksetzen</button><input id="importFile" type="file" accept=".json,application/json" class="hidden">
+</div><p class="muted">Jeder Priester kann sein eigenes Profil speichern oder als JSON exportieren und weitergeben. Im Ergebnis wird pro Heilzauber nur der effektivste Rang angezeigt.</p></section>
+
+<section class="panel"><h2>2. Talentbuild importieren</h2>
+<p>Erstelle deinen Talentbuild zuerst hier:</p>
+<div class="tabs" style="margin:8px 0 12px">
+  <a href="https://foreverpriests.com/talent-calculator?build=--" style="display:inline-block;padding:11px 15px;border-radius:8px;background:var(--gold);color:#182033;font-weight:800;text-decoration:none" title="Forever Priests Talent Calculator öffnen">Talentplaner öffnen ↗</a>
+</div>
+<p class="muted">Direkte Adresse zum Kopieren: <code>https://foreverpriests.com/talent-calculator?build=--</code></p>
+<p>Kopiere dort den fertigen Build-Link oder den reinen Buildcode hier in den Simulator. Unterstützt wird das Format <code>Disziplin-Heilig-Schatten</code> mit drei Ziffernfolgen und zwei Bindestrichen.</p>
+<div class="status ok" style="margin:10px 0 14px">Tipp: Falls sich der Talentplaner nicht beim ersten Klick öffnet, kopiere die oben angezeigte Adresse direkt in die Browser-Adresszeile. Danach im Talentplaner „Copy Build Link“ verwenden und den Link hier einfügen.</div>
+<div class="grid3">
+<div style="grid-column:span 2"><label>Talent-Link oder Buildcode</label><input id="buildImport" placeholder="https://foreverpriests.com/talent-calculator?build=…"></div>
+<div><label>&nbsp;</label><button style="width:100%;margin:0" onclick="importTalentBuild()">Talentbuild übernehmen</button></div>
+</div>
+<div id="talentStatus" class="status">Noch kein Talentbuild importiert. Die manuellen Talentfelder unten bleiben nutzbar.</div>
+<div class="stats">
+<div class="stat"><small>Disziplin-Punkte</small><strong id="discPoints">0</strong></div>
+<div class="stat"><small>Heilig-Punkte</small><strong id="holyPoints">0</strong></div>
+<div class="stat"><small>Schatten-Punkte</small><strong id="shadowPoints">0</strong></div>
+<div class="stat"><small>Talentpunkte gesamt</small><strong id="totalPoints">0</strong></div>
+</div>
+<p class="muted">Der Import liest die Talentränge direkt aus dem Code. Nicht gesetzte Endpositionen werden als 0 gewertet. Die erkannte Build-Verteilung wird unten in die relevanten Simulationsfelder übertragen.</p>
+</section>
+
+<section class="panel"><h2>3. Talentwerte (werden durch Import befüllt)</h2>
+<p class="muted">Nach dem Import kannst du einzelne Talentränge bei Bedarf manuell anpassen.</p>
+<div class="talents">
+<div><label>Verbesserte Heilung (0–3)</label><input id="impHeal" type="number" min="0" max="3" value="0"></div>
+<div><label>Spirituelle Heilung (0–3)</label><input id="spiritual" type="number" min="0" max="3" value="0"></div>
+<div><label>Verbesserte Erneuerung (0–3)</label><input id="impRenew" type="number" min="0" max="3" value="0"></div>
+<div><label>Göttlicher Furor (0–5)</label><input id="divineFury" type="number" min="0" max="5" value="0"></div>
+<div><label>Mentale Beweglichkeit (0–3)</label><input id="mentalAgility" type="number" min="0" max="3" value="0"></div>
+<div><label>Meditation (0–3)</label><input id="meditation" type="number" min="0" max="3" value="0"></div>
+<div><label>Spirituelle Führung (0–5)</label><input id="guidance" type="number" min="0" max="5" value="0"></div>
+<div><label>Zwillingsdisziplinen (0–5)</label><input id="twinDisc" type="number" min="0" max="5" value="0"></div>
+<div><label>Litanei des Lichts (0–2)</label><input id="litany" type="number" min="0" max="2" value="0"></div>
+<div><label>Verbessertes Machtwort: Schild (0–3)</label><input id="impShield" type="number" min="0" max="3" value="0"></div>
+<div><label>Seelenbehütung (0–1)</label><input id="soulWarding" type="number" min="0" max="1" value="0"></div>
+</div>
+<label style="margin-top:12px"><input id="litanyActive" type="checkbox"> Litanei-Rückgewinnung berücksichtigen (vorheriger Heilzauber war ein anderer)</label>
+<p class="hint">Das Importmapping verwendet die Talentreihenfolge aus dem Forever-Priesterbaum. Verrechnet werden unter anderem Manakostenreduktion, Zauberzeit, Heilungsbonus aus Willenskraft, Instant-Heilungsboni, Meditation und Schildverstärkung. Talente ohne direkten Einfluss auf die Heilformel bleiben in der importierten Übersicht enthalten, werden aber nicht künstlich als Heilbonus gewertet.</p>
+</section>
+
+<section class="panel recommendations">
+<h2>4. Deine empfohlenen Heilzauber</h2>
+<p>Der Simulator prüft automatisch alle Ränge und zeigt dir pro Zauberfamilie nur den effizientesten Rang für deinen Charakter und deine importierte Skillung.</p>
+<div class="summary-grid">
+<div class="summary-card"><small>Beste Einzelziel-Manaeffizienz</small><strong id="bestHpm">–</strong><span class="muted" id="bestHpmDetail">–</span></div>
+<div class="summary-card"><small>Höchste Einzelziel-Heilung pro Sekunde</small><strong id="bestHps">–</strong><span class="muted" id="bestHpsDetail">–</span></div>
+<div class="summary-card"><small>Beste Gruppenheilung pro Mana</small><strong id="bestGroup">–</strong><span class="muted" id="bestGroupDetail">–</span></div>
+</div>
+<div class="scroll" style="margin-top:16px">
+<table><thead><tr><th>Heilzauber</th><th>Empfohlener Rang</th><th>Heilung je Ziel</th><th>Ziele / Sprünge</th><th>Gesamtheilung</th><th>Mana</th><th>Heilung / Mana</th><th>HPS</th></tr></thead>
+<tbody id="recommendationResults"></tbody></table>
+</div>
+<p class="hint" id="recommendationNote">Die Rangempfehlungen werden automatisch aktualisiert, sobald du Charakterwerte oder Talente änderst. Gebet der Heilung wird mit fünf Zielen gerechnet; Gebet der Besserung mit bis zu sechs Heilereignissen (1 Startziel + maximal 5 Sprünge).</p>
+</section>
+
+<section class="panel"><h2>5. Manaverbrauch & Kampfdauer</h2>
+<div class="grid">
+<div><label>Kampfdauer (Minuten)</label><input id="mins" type="number" min="1" value="5"></div>
+<div><label>Zauber pro Minute</label><input id="casts" type="number" min="0" value="10"></div>
+<div><label>Anteil Zeit innerhalb 5-Sekunden-Regel (%)</label><input id="fsr" type="number" min="0" max="100" value="80"></div>
+<div><label>Durchschnittliche Manakosten je Zauber</label><input id="avgCost" type="number" min="0" value="400"></div>
+</div>
+<div class="stats">
+<div class="stat"><small>Spirit-Regeneration / 2 s (außerhalb FSR)</small><strong id="spiritRegen">–</strong></div>
+<div class="stat"><small>Regeneration im Kampf</small><strong id="regenTotal">–</strong></div>
+<div class="stat"><small>Mana nach Kampf</small><strong id="endMana">–</strong></div>
+<div class="stat"><small>Mana-Ausdauer</small><strong id="oom">–</strong></div>
+</div><p class="muted">Vereinfachtes Durchschnittsmodell: MP5 läuft immer weiter; Willenskraft-Regeneration während der 5-Sekunden-Regel nur entsprechend Meditation.</p>
+</section>
+
+<section class="panel" id="rankDetailsPanel">
+<h2>6. Alle Zauberränge im Detail</h2>
+<p>Hier kannst du bei Bedarf jede Zauberfamilie aufklappen. Du siehst alle verfügbaren Ränge mit Basisheilung, Downranking-Faktor, berechneter Heilung mit deinem Gear und deinen Talenten, Manakosten, Heilung pro Mana und HPS. Die Empfehlungen oben bleiben bewusst kompakt.</p>
+<div id="detailedRankGroups" class="rank-groups"></div>
+<p class="hint">Bei Gebet der Besserung bedeutet „bis zu 6 Heilereignisse“: Das erste Ziel wird einmal geheilt; danach kann der Zauber bis zu fünfmal auf weitere Gruppen- oder Schlachtzugsmitglieder springen. Das sind maximal sechs Heilungen insgesamt – nicht sechs Sprünge.</p>
+</section>
+
+<section class="panel"><h2>7. Datenstand und Modellgrenzen</h2>
+<p>Die Basiswerte, Heilungskoeffizienten und Downranking-Regel orientieren sich an der Forever-Client-Datenbank (Build 1.60.1.71346). Penance berücksichtigt die Erhöhung der Basisheilung um 100 %, die am 16. Dezember 2026 für EU live ging. Heilung pro Mana wird bei Gruppenzaubern mit der eingestellten Zahl vollständig versorgter Ziele berechnet.</p>
+<p class="hint">Die Simulation ist ein theoretischer Vergleich. Prayer of Mending hängt von tatsächlichen Auslösungen ab; Lightwell von der Zahl tatsächlich genutzter Klicks. Divine Grace ist ein 10-Minuten-Cooldown und wird deshalb nicht wie ein wiederholbar gespammter Zauber in die Manaeffizienz-Rangliste aufgenommen. Schildwerte sind Absorption, keine direkte Heilung. Bei den angezeigten Heilungswerten wird erwarteter Kritwert nicht eingerechnet. Talente ohne direkte numerische Wirkung auf den Einzelzauber werden nicht geschätzt.</p>
+</section>
+<footer>Guild Edition · Lokale HTML-Datei · Profile können im Browser gespeichert oder als JSON übertragen werden. Talentlinks werden offline anhand des eingebetteten Talentindex gelesen.</footer>
+</main>
+
+<script>
+const spells=[{"name": "Geringe Heilung", "rank": "Rang 1", "level": 1, "lo": 46, "hi": 56, "mana": 30, "cast": 1.5, "coeff": 0.429, "mode": "direct", "targets": 1, "duration": 0, "cooldown": 0, "req": null, "notes": "Rangkoeffizienten: 42,9 % / 57,1 % / 71,4 %.", "instant": false}, {"name": "Geringe Heilung", "rank": "Rang 2", "level": 4, "lo": 86, "hi": 102, "mana": 45, "cast": 2.0, "coeff": 0.571, "mode": "direct", "targets": 1, "duration": 0, "cooldown": 0, "req": null, "notes": "Rangkoeffizienten: 42,9 % / 57,1 % / 71,4 %.", "instant": false}, {"name": "Geringe Heilung", "rank": "Rang 3", "level": 10, "lo": 151, "hi": 175, "mana": 75, "cast": 2.5, "coeff": 0.714, "mode": "direct", "targets": 1, "duration": 0, "cooldown": 0, "req": null, "notes": "Rangkoeffizienten: 42,9 % / 57,1 % / 71,4 %.", "instant": false}, {"name": "Heilen", "rank": "Rang 1", "level": 16, "lo": 250, "hi": 290, "mana": 155, "cast": 3.0, "coeff": 0.857, "mode": "direct", "targets": 1, "duration": 0, "cooldown": 0, "req": null, "notes": "", "instant": false}, {"name": "Heilen", "rank": "Rang 2", "level": 22, "lo": 350, "hi": 400, "mana": 205, "cast": 3.0, "coeff": 0.857, "mode": "direct", "targets": 1, "duration": 0, "cooldown": 0, "req": null, "notes": "", "instant": false}, {"name": "Heilen", "rank": "Rang 3", "level": 28, "lo": 490, "hi": 556, "mana": 255, "cast": 3.0, "coeff": 0.857, "mode": "direct", "targets": 1, "duration": 0, "cooldown": 0, "req": null, "notes": "", "instant": false}, {"name": "Heilen", "rank": "Rang 4", "level": 34, "lo": 611, "hi": 691, "mana": 305, "cast": 3.0, "coeff": 0.857, "mode": "direct", "targets": 1, "duration": 0, "cooldown": 0, "req": null, "notes": "", "instant": false}, {"name": "Große Heilung", "rank": "Rang 1", "level": 40, "lo": 794, "hi": 894, "mana": 370, "cast": 3.0, "coeff": 0.857, "mode": "direct", "targets": 1, "duration": 0, "cooldown": 0, "req": null, "notes": "", "instant": false}, {"name": "Große Heilung", "rank": "Rang 2", "level": 46, "lo": 1036, "hi": 1162, "mana": 455, "cast": 3.0, "coeff": 0.857, "mode": "direct", "targets": 1, "duration": 0, "cooldown": 0, "req": null, "notes": "", "instant": false}, {"name": "Große Heilung", "rank": "Rang 3", "level": 52, "lo": 1324, "hi": 1482, "mana": 545, "cast": 3.0, "coeff": 0.857, "mode": "direct", "targets": 1, "duration": 0, "cooldown": 0, "req": null, "notes": "", "instant": false}, {"name": "Große Heilung", "rank": "Rang 4", "level": 58, "lo": 1685, "hi": 1879, "mana": 655, "cast": 3.0, "coeff": 0.857, "mode": "direct", "targets": 1, "duration": 0, "cooldown": 0, "req": null, "notes": "", "instant": false}, {"name": "Große Heilung", "rank": "Rang 5", "level": 60, "lo": 1853, "hi": 2067, "mana": 710, "cast": 3.0, "coeff": 0.857, "mode": "direct", "targets": 1, "duration": 0, "cooldown": 0, "req": null, "notes": "", "instant": false}, {"name": "Blitzheilung", "rank": "Rang 1", "level": 20, "lo": 174, "hi": 214, "mana": 125, "cast": 1.5, "coeff": 0.429, "mode": "direct", "targets": 1, "duration": 0, "cooldown": 0, "req": null, "notes": "", "instant": false}, {"name": "Blitzheilung", "rank": "Rang 2", "level": 26, "lo": 225, "hi": 273, "mana": 155, "cast": 1.5, "coeff": 0.429, "mode": "direct", "targets": 1, "duration": 0, "cooldown": 0, "req": null, "notes": "", "instant": false}, {"name": "Blitzheilung", "rank": "Rang 3", "level": 32, "lo": 283, "hi": 341, "mana": 185, "cast": 1.5, "coeff": 0.429, "mode": "direct", "targets": 1, "duration": 0, "cooldown": 0, "req": null, "notes": "", "instant": false}, {"name": "Blitzheilung", "rank": "Rang 4", "level": 38, "lo": 349, "hi": 417, "mana": 215, "cast": 1.5, "coeff": 0.429, "mode": "direct", "targets": 1, "duration": 0, "cooldown": 0, "req": null, "notes": "", "instant": false}, {"name": "Blitzheilung", "rank": "Rang 5", "level": 44, "lo": 463, "hi": 551, "mana": 265, "cast": 1.5, "coeff": 0.429, "mode": "direct", "targets": 1, "duration": 0, "cooldown": 0, "req": null, "notes": "", "instant": false}, {"name": "Blitzheilung", "rank": "Rang 6", "level": 50, "lo": 589, "hi": 699, "mana": 315, "cast": 1.5, "coeff": 0.429, "mode": "direct", "targets": 1, "duration": 0, "cooldown": 0, "req": null, "notes": "", "instant": false}, {"name": "Blitzheilung", "rank": "Rang 7", "level": 56, "lo": 757, "hi": 893, "mana": 380, "cast": 1.5, "coeff": 0.429, "mode": "direct", "targets": 1, "duration": 0, "cooldown": 0, "req": null, "notes": "", "instant": false}, {"name": "Erneuerung", "rank": "Rang 1", "level": 8, "lo": 45, "hi": 45, "mana": 30, "cast": 0, "coeff": 1.0, "mode": "hot", "targets": 1, "duration": 15, "cooldown": 0, "req": null, "notes": "", "instant": true}, {"name": "Erneuerung", "rank": "Rang 2", "level": 14, "lo": 75, "hi": 75, "mana": 65, "cast": 0, "coeff": 1.0, "mode": "hot", "targets": 1, "duration": 15, "cooldown": 0, "req": null, "notes": "", "instant": true}, {"name": "Erneuerung", "rank": "Rang 3", "level": 20, "lo": 125, "hi": 125, "mana": 105, "cast": 0, "coeff": 1.0, "mode": "hot", "targets": 1, "duration": 15, "cooldown": 0, "req": null, "notes": "", "instant": true}, {"name": "Erneuerung", "rank": "Rang 4", "level": 26, "lo": 160, "hi": 160, "mana": 140, "cast": 0, "coeff": 1.0, "mode": "hot", "targets": 1, "duration": 15, "cooldown": 0, "req": null, "notes": "", "instant": true}, {"name": "Erneuerung", "rank": "Rang 5", "level": 32, "lo": 205, "hi": 205, "mana": 170, "cast": 0, "coeff": 1.0, "mode": "hot", "targets": 1, "duration": 15, "cooldown": 0, "req": null, "notes": "", "instant": true}, {"name": "Erneuerung", "rank": "Rang 6", "level": 38, "lo": 270, "hi": 270, "mana": 205, "cast": 0, "coeff": 1.0, "mode": "hot", "targets": 1, "duration": 15, "cooldown": 0, "req": null, "notes": "", "instant": true}, {"name": "Erneuerung", "rank": "Rang 7", "level": 44, "lo": 370, "hi": 370, "mana": 250, "cast": 0, "coeff": 1.0, "mode": "hot", "targets": 1, "duration": 15, "cooldown": 0, "req": null, "notes": "", "instant": true}, {"name": "Erneuerung", "rank": "Rang 8", "level": 50, "lo": 510, "hi": 510, "mana": 305, "cast": 0, "coeff": 1.0, "mode": "hot", "targets": 1, "duration": 15, "cooldown": 0, "req": null, "notes": "", "instant": true}, {"name": "Erneuerung", "rank": "Rang 9", "level": 56, "lo": 670, "hi": 670, "mana": 365, "cast": 0, "coeff": 1.0, "mode": "hot", "targets": 1, "duration": 15, "cooldown": 0, "req": null, "notes": "", "instant": true}, {"name": "Erneuerung", "rank": "Rang 10", "level": 60, "lo": 830, "hi": 830, "mana": 410, "cast": 0, "coeff": 1.0, "mode": "hot", "targets": 1, "duration": 15, "cooldown": 0, "req": null, "notes": "", "instant": true}, {"name": "Gebet der Heilung", "rank": "Rang 1", "level": 30, "lo": 172, "hi": 184, "mana": 410, "cast": 3.0, "coeff": 0.286, "mode": "direct", "targets": 5, "duration": 0, "cooldown": 0, "req": null, "notes": "", "instant": false}, {"name": "Gebet der Heilung", "rank": "Rang 2", "level": 40, "lo": 257, "hi": 273, "mana": 560, "cast": 3.0, "coeff": 0.286, "mode": "direct", "targets": 5, "duration": 0, "cooldown": 0, "req": null, "notes": "", "instant": false}, {"name": "Gebet der Heilung", "rank": "Rang 3", "level": 50, "lo": 390, "hi": 412, "mana": 770, "cast": 3.0, "coeff": 0.286, "mode": "direct", "targets": 5, "duration": 0, "cooldown": 0, "req": null, "notes": "", "instant": false}, {"name": "Gebet der Heilung", "rank": "Rang 4", "level": 60, "lo": 567, "hi": 599, "mana": 1030, "cast": 3.0, "coeff": 0.286, "mode": "direct", "targets": 5, "duration": 0, "cooldown": 0, "req": null, "notes": "", "instant": false}, {"name": "Gebet der Heilung", "rank": "Rang 5", "level": 60, "lo": 631, "hi": 667, "mana": 1070, "cast": 3.0, "coeff": 0.286, "mode": "direct", "targets": 5, "duration": 0, "cooldown": 0, "req": null, "notes": "", "instant": false}, {"name": "Bindende Heilung", "rank": "Rang 1", "level": 25, "lo": 223, "hi": 271, "mana": 155, "cast": 1.5, "coeff": 0.429, "mode": "direct", "targets": 2, "duration": 0, "cooldown": 0, "req": {"tree": "holy", "index": 11}, "notes": "Heilt einen Verbündeten und den Priester; Standardannahme: beide brauchen die volle Heilung.", "instant": false}, {"name": "Bindende Heilung", "rank": "Rang 2", "level": 32, "lo": 283, "hi": 341, "mana": 185, "cast": 1.5, "coeff": 0.429, "mode": "direct", "targets": 2, "duration": 0, "cooldown": 0, "req": {"tree": "holy", "index": 11}, "notes": "Heilt einen Verbündeten und den Priester; Standardannahme: beide brauchen die volle Heilung.", "instant": false}, {"name": "Bindende Heilung", "rank": "Rang 3", "level": 38, "lo": 349, "hi": 417, "mana": 215, "cast": 1.5, "coeff": 0.429, "mode": "direct", "targets": 2, "duration": 0, "cooldown": 0, "req": {"tree": "holy", "index": 11}, "notes": "Heilt einen Verbündeten und den Priester; Standardannahme: beide brauchen die volle Heilung.", "instant": false}, {"name": "Bindende Heilung", "rank": "Rang 4", "level": 44, "lo": 463, "hi": 551, "mana": 265, "cast": 1.5, "coeff": 0.429, "mode": "direct", "targets": 2, "duration": 0, "cooldown": 0, "req": {"tree": "holy", "index": 11}, "notes": "Heilt einen Verbündeten und den Priester; Standardannahme: beide brauchen die volle Heilung.", "instant": false}, {"name": "Bindende Heilung", "rank": "Rang 5", "level": 50, "lo": 589, "hi": 699, "mana": 315, "cast": 1.5, "coeff": 0.429, "mode": "direct", "targets": 2, "duration": 0, "cooldown": 0, "req": {"tree": "holy", "index": 11}, "notes": "Heilt einen Verbündeten und den Priester; Standardannahme: beide brauchen die volle Heilung.", "instant": false}, {"name": "Bindende Heilung", "rank": "Rang 6", "level": 56, "lo": 757, "hi": 893, "mana": 380, "cast": 1.5, "coeff": 0.429, "mode": "direct", "targets": 2, "duration": 0, "cooldown": 0, "req": {"tree": "holy", "index": 11}, "notes": "Heilt einen Verbündeten und den Priester; Standardannahme: beide brauchen die volle Heilung.", "instant": false}, {"name": "Sühne", "rank": "Rang 1", "level": 30, "lo": 756, "hi": 756, "mana": 150, "cast": 2.0, "coeff": 0.57, "mode": "channel", "targets": 1, "duration": 0, "cooldown": 12, "req": {"tree": "disc", "index": 14}, "notes": "Drei Impulse pro Kanalisierung; Basisheilung nach EU-Hotfix 16.12.2026 verdoppelt.", "instant": true}, {"name": "Sühne", "rank": "Rang 2", "level": 40, "lo": 1200, "hi": 1200, "mana": 220, "cast": 2.0, "coeff": 0.57, "mode": "channel", "targets": 1, "duration": 0, "cooldown": 12, "req": {"tree": "disc", "index": 14}, "notes": "Drei Impulse pro Kanalisierung; Basisheilung nach EU-Hotfix 16.12.2026 verdoppelt.", "instant": true}, {"name": "Sühne", "rank": "Rang 3", "level": 50, "lo": 1608, "hi": 1608, "mana": 270, "cast": 2.0, "coeff": 0.57, "mode": "channel", "targets": 1, "duration": 0, "cooldown": 12, "req": {"tree": "disc", "index": 14}, "notes": "Drei Impulse pro Kanalisierung; Basisheilung nach EU-Hotfix 16.12.2026 verdoppelt.", "instant": true}, {"name": "Sühne", "rank": "Rang 4", "level": 60, "lo": 2550, "hi": 2550, "mana": 385, "cast": 2.0, "coeff": 0.57, "mode": "channel", "targets": 1, "duration": 0, "cooldown": 12, "req": {"tree": "disc", "index": 14}, "notes": "Drei Impulse pro Kanalisierung; Basisheilung nach EU-Hotfix 16.12.2026 verdoppelt.", "instant": true}, {"name": "Gebet der Besserung", "rank": "Rang 1", "level": 40, "lo": 172, "hi": 172, "mana": 210, "cast": 0, "coeff": 0.429, "mode": "jumps", "targets": 6, "duration": 0, "cooldown": 10, "req": {"tree": "holy", "index": 16}, "notes": "Bis zu 6 Heilereignisse (Startziel + bis zu 5 Sprünge); tatsächliche Zahl hängt von Auslösungen ab.", "instant": true}, {"name": "Gebet der Besserung", "rank": "Rang 2", "level": 50, "lo": 298, "hi": 298, "mana": 305, "cast": 0, "coeff": 0.429, "mode": "jumps", "targets": 6, "duration": 0, "cooldown": 10, "req": {"tree": "holy", "index": 16}, "notes": "Bis zu 6 Heilereignisse (Startziel + bis zu 5 Sprünge); tatsächliche Zahl hängt von Auslösungen ab.", "instant": true}, {"name": "Gebet der Besserung", "rank": "Rang 3", "level": 60, "lo": 413, "hi": 413, "mana": 390, "cast": 0, "coeff": 0.429, "mode": "jumps", "targets": 6, "duration": 0, "cooldown": 10, "req": {"tree": "holy", "index": 16}, "notes": "Bis zu 6 Heilereignisse (Startziel + bis zu 5 Sprünge); tatsächliche Zahl hängt von Auslösungen ab.", "instant": true}, {"name": "Machtwort: Schild", "rank": "Rang 1", "level": 6, "lo": 57, "hi": 57, "mana": 45, "cast": 0, "coeff": 0.1, "mode": "absorb", "targets": 1, "duration": 0, "cooldown": 0, "req": null, "notes": "Absorption statt Heilung; Talente können Absorption und Kosten verändern.", "instant": true}, {"name": "Machtwort: Schild", "rank": "Rang 2", "level": 12, "lo": 112, "hi": 112, "mana": 80, "cast": 0, "coeff": 0.1, "mode": "absorb", "targets": 1, "duration": 0, "cooldown": 0, "req": null, "notes": "Absorption statt Heilung; Talente können Absorption und Kosten verändern.", "instant": true}, {"name": "Machtwort: Schild", "rank": "Rang 3", "level": 18, "lo": 200, "hi": 200, "mana": 130, "cast": 0, "coeff": 0.1, "mode": "absorb", "targets": 1, "duration": 0, "cooldown": 0, "req": null, "notes": "Absorption statt Heilung; Talente können Absorption und Kosten verändern.", "instant": true}, {"name": "Machtwort: Schild", "rank": "Rang 4", "level": 24, "lo": 294, "hi": 294, "mana": 175, "cast": 0, "coeff": 0.1, "mode": "absorb", "targets": 1, "duration": 0, "cooldown": 0, "req": null, "notes": "Absorption statt Heilung; Talente können Absorption und Kosten verändern.", "instant": true}, {"name": "Machtwort: Schild", "rank": "Rang 5", "level": 30, "lo": 378, "hi": 378, "mana": 210, "cast": 0, "coeff": 0.1, "mode": "absorb", "targets": 1, "duration": 0, "cooldown": 0, "req": null, "notes": "Absorption statt Heilung; Talente können Absorption und Kosten verändern.", "instant": true}, {"name": "Machtwort: Schild", "rank": "Rang 6", "level": 36, "lo": 478, "hi": 478, "mana": 250, "cast": 0, "coeff": 0.1, "mode": "absorb", "targets": 1, "duration": 0, "cooldown": 0, "req": null, "notes": "Absorption statt Heilung; Talente können Absorption und Kosten verändern.", "instant": true}, {"name": "Machtwort: Schild", "rank": "Rang 7", "level": 42, "lo": 564, "hi": 564, "mana": 300, "cast": 0, "coeff": 0.1, "mode": "absorb", "targets": 1, "duration": 0, "cooldown": 0, "req": null, "notes": "Absorption statt Heilung; Talente können Absorption und Kosten verändern.", "instant": true}, {"name": "Machtwort: Schild", "rank": "Rang 8", "level": 48, "lo": 680, "hi": 680, "mana": 355, "cast": 0, "coeff": 0.1, "mode": "absorb", "targets": 1, "duration": 0, "cooldown": 0, "req": null, "notes": "Absorption statt Heilung; Talente können Absorption und Kosten verändern.", "instant": true}, {"name": "Machtwort: Schild", "rank": "Rang 9", "level": 54, "lo": 801, "hi": 801, "mana": 425, "cast": 0, "coeff": 0.1, "mode": "absorb", "targets": 1, "duration": 0, "cooldown": 0, "req": null, "notes": "Absorption statt Heilung; Talente können Absorption und Kosten verändern.", "instant": true}, {"name": "Machtwort: Schild", "rank": "Rang 10", "level": 60, "lo": 928, "hi": 928, "mana": 500, "cast": 0, "coeff": 0.1, "mode": "absorb", "targets": 1, "duration": 0, "cooldown": 0, "req": null, "notes": "Absorption statt Heilung; Talente können Absorption und Kosten verändern.", "instant": true}, {"name": "Heilige Nova", "rank": "Rang 1", "level": 20, "lo": 47, "hi": 55, "mana": 185, "cast": 0, "coeff": 0.0, "mode": "direct", "targets": 5, "duration": 0, "cooldown": 0, "req": {"tree": "holy", "index": 5}, "notes": "Gruppenheilung; die +Heilungs-Skalierung ist in der Quelle nicht eindeutig ausgewiesen.", "instant": true}, {"name": "Heilige Nova", "rank": "Rang 2", "level": 28, "lo": 77, "hi": 87, "mana": 290, "cast": 0, "coeff": 0.0, "mode": "direct", "targets": 5, "duration": 0, "cooldown": 0, "req": {"tree": "holy", "index": 5}, "notes": "Gruppenheilung; die +Heilungs-Skalierung ist in der Quelle nicht eindeutig ausgewiesen.", "instant": true}, {"name": "Heilige Nova", "rank": "Rang 3", "level": 36, "lo": 108, "hi": 124, "mana": 400, "cast": 0, "coeff": 0.0, "mode": "direct", "targets": 5, "duration": 0, "cooldown": 0, "req": {"tree": "holy", "index": 5}, "notes": "Gruppenheilung; die +Heilungs-Skalierung ist in der Quelle nicht eindeutig ausgewiesen.", "instant": true}, {"name": "Heilige Nova", "rank": "Rang 4", "level": 44, "lo": 147, "hi": 171, "mana": 520, "cast": 0, "coeff": 0.0, "mode": "direct", "targets": 5, "duration": 0, "cooldown": 0, "req": {"tree": "holy", "index": 5}, "notes": "Gruppenheilung; die +Heilungs-Skalierung ist in der Quelle nicht eindeutig ausgewiesen.", "instant": true}, {"name": "Heilige Nova", "rank": "Rang 5", "level": 52, "lo": 221, "hi": 255, "mana": 635, "cast": 0, "coeff": 0.0, "mode": "direct", "targets": 5, "duration": 0, "cooldown": 0, "req": {"tree": "holy", "index": 5}, "notes": "Gruppenheilung; die +Heilungs-Skalierung ist in der Quelle nicht eindeutig ausgewiesen.", "instant": true}, {"name": "Heilige Nova", "rank": "Rang 6", "level": 60, "lo": 288, "hi": 334, "mana": 750, "cast": 0, "coeff": 0.0, "mode": "direct", "targets": 5, "duration": 0, "cooldown": 0, "req": {"tree": "holy", "index": 5}, "notes": "Gruppenheilung; die +Heilungs-Skalierung ist in der Quelle nicht eindeutig ausgewiesen.", "instant": true}, {"name": "Göttliche Gnade", "rank": "Rang 1", "level": 10, "lo": 149, "hi": 181, "mana": 0, "cast": 0, "coeff": 0.429, "mode": "cooldown", "targets": 1, "duration": 0, "cooldown": 600, "req": null, "notes": "Nur auf freundliche Ziele unter 50 % Gesundheit; 10 Minuten Abklingzeit.", "instant": true}, {"name": "Göttliche Gnade", "rank": "Rang 2", "level": 18, "lo": 267, "hi": 325, "mana": 0, "cast": 0, "coeff": 0.429, "mode": "cooldown", "targets": 1, "duration": 0, "cooldown": 600, "req": null, "notes": "Nur auf freundliche Ziele unter 50 % Gesundheit; 10 Minuten Abklingzeit.", "instant": true}, {"name": "Göttliche Gnade", "rank": "Rang 3", "level": 26, "lo": 441, "hi": 529, "mana": 0, "cast": 0, "coeff": 0.429, "mode": "cooldown", "targets": 1, "duration": 0, "cooldown": 600, "req": null, "notes": "Nur auf freundliche Ziele unter 50 % Gesundheit; 10 Minuten Abklingzeit.", "instant": true}, {"name": "Göttliche Gnade", "rank": "Rang 4", "level": 34, "lo": 571, "hi": 681, "mana": 0, "cast": 0, "coeff": 0.429, "mode": "cooldown", "targets": 1, "duration": 0, "cooldown": 600, "req": null, "notes": "Nur auf freundliche Ziele unter 50 % Gesundheit; 10 Minuten Abklingzeit.", "instant": true}, {"name": "Göttliche Gnade", "rank": "Rang 5", "level": 42, "lo": 819, "hi": 969, "mana": 0, "cast": 0, "coeff": 0.429, "mode": "cooldown", "targets": 1, "duration": 0, "cooldown": 600, "req": null, "notes": "Nur auf freundliche Ziele unter 50 % Gesundheit; 10 Minuten Abklingzeit.", "instant": true}, {"name": "Göttliche Gnade", "rank": "Rang 6", "level": 50, "lo": 1090, "hi": 1284, "mana": 0, "cast": 0, "coeff": 0.429, "mode": "cooldown", "targets": 1, "duration": 0, "cooldown": 600, "req": null, "notes": "Nur auf freundliche Ziele unter 50 % Gesundheit; 10 Minuten Abklingzeit.", "instant": true}, {"name": "Göttliche Gnade", "rank": "Rang 7", "level": 58, "lo": 1285, "hi": 1513, "mana": 0, "cast": 0, "coeff": 0.429, "mode": "cooldown", "targets": 1, "duration": 0, "cooldown": 600, "req": null, "notes": "Nur auf freundliche Ziele unter 50 % Gesundheit; 10 Minuten Abklingzeit.", "instant": true}, {"name": "Lichtbrunnen", "rank": "Rang 1", "level": 40, "lo": 160, "hi": 160, "mana": 225, "cast": 1.5, "coeff": 0.0, "mode": "well", "targets": 5, "duration": 10, "cooldown": 600, "req": null, "notes": "Maximal 5 Klicks; jeder Klick heilt über 10 Sekunden. Basiswerte ohne bestätigten +Heilungs-Koeffizienten.", "instant": false}, {"name": "Lichtbrunnen", "rank": "Rang 2", "level": 50, "lo": 233, "hi": 233, "mana": 295, "cast": 1.5, "coeff": 0.0, "mode": "well", "targets": 5, "duration": 10, "cooldown": 600, "req": null, "notes": "Maximal 5 Klicks; jeder Klick heilt über 10 Sekunden. Basiswerte ohne bestätigten +Heilungs-Koeffizienten.", "instant": false}, {"name": "Lichtbrunnen", "rank": "Rang 3", "level": 60, "lo": 320, "hi": 320, "mana": 365, "cast": 1.5, "coeff": 0.0, "mode": "well", "targets": 5, "duration": 10, "cooldown": 600, "req": null, "notes": "Maximal 5 Klicks; jeder Klick heilt über 10 Sekunden. Basiswerte ohne bestätigten +Heilungs-Koeffizienten.", "instant": false}];
+const $=id=>document.getElementById(id);
+const v=id=>Number($(id).value)||0;
+const fmt=x=>Math.round(x).toLocaleString('de-DE');
+const inputs=['char','level','mana','int','spirit','bonus','mp5','crit','impHeal','spiritual','impRenew','divineFury','mentalAgility','meditation','guidance','twinDisc','litany','impShield','soulWarding','mins','casts','fsr','avgCost','litanyActive'];
+const TREE_META={
+ disc:[
+  ['Macht im Licht',5],['Zauberstab-Spezialisierung',2],['Zwillingsdisziplinen',5],['Stille Entschlossenheit',3],
+  ['Heilige Präzision',3],['Mentale Stärke',5],['Martyrium',2],['Mentale Beweglichkeit',3],
+  ['Innerer Fokus',1],['Verbessertes Machtwort: Schild',3],['Meditation',3],['Verbessertes Inneres Feuer',3],
+  ['Verbesserter Manabrand',2],['Seelenbehütung',1],['Sühne',1],['Erneuerte Hoffnung',5],
+  ['Göttlicher Ägis',3],['Machtwort: Infusion',1]
+ ],
+ holy:[
+  ['Zwielichtfokus',3],['Verbesserte Erneuerung',3],['Heilige Spezialisierung',5],['Zauberschutz',5],
+  ['Göttlicher Furor',5],['Heilige Nova',1],['Gesegnete Erholung',3],['Inspiration',3],
+  ['Heilige Reichweite',2],['Verbesserte Heilung',3],['Sengendes Licht',2],['Heilige Bindung',1],
+  ['Litanei des Lichts',2],['Geist der Erlösung',1],['Spirituelle Führung',5],['Spirituelle Heilung',3],
+  ['Gebet der Besserung',1]
+ ],
+ shadow:[
+  ['Schattenfokus',5],['Blackout',5],['Willensentzug',5],['Verbesserter Gedankenschlag',5],
+  ['Verbessertes Schattenwort: Schmerz',2],['Schattenreichweite',2],['Verbesserter Psychischer Schrei',2],
+  ['Gedankenpeitsche',1],['Verbesserte Gedankenpeitsche',2],['Dunkle Inspiration',5],
+  ['Vampirumarmung',1],['Schattenwirken',3],['Stille',1],['Verschlingende Ansteckung',2],
+  ['Frühes Ableben',2],['Dunkelheit',5],['Schattengestalt',1]
+ ]
+};
+const TREE_LENGTHS={disc:18,holy:17,shadow:17};
+let importedBuild=null;
+
+function setStatus(message,kind=''){$('talentStatus').className='status '+kind;$('talentStatus').textContent=message;}
+function parseTalentInput(input){
+ let raw=(input||'').trim();
+ if(!raw) throw new Error('Bitte einen Talentlink oder Buildcode einfügen.');
+ if(/^https?:\/\//i.test(raw)){
+  const match=raw.match(/[?&]build=([^&#]*)/i);
+  if(!match) throw new Error('Im Link wurde kein build= Parameter gefunden.');
+  raw=decodeURIComponent(match[1].replace(/\+/g,'%20'));
+ }
+ raw=raw.replace(/\s+/g,'');
+ const parts=raw.split('-');
+ if(parts.length!==3) throw new Error('Der Buildcode muss drei Bereiche enthalten: Disziplin-Heilig-Schatten.');
+ const keys=['disc','holy','shadow'], parsed={};
+ keys.forEach((key,i)=>{
+  const part=parts[i];
+  if(part.length>TREE_LENGTHS[key]) throw new Error('Zu viele Talentpositionen im Bereich '+key+'.');
+  if(part && !/^[0-5]+$/.test(part)) throw new Error('Ungültige Zeichen im Bereich '+key+'.');
+  const padded=part.padEnd(TREE_LENGTHS[key],'0');
+  const ranks=[...padded].map(Number);
+  ranks.forEach((rank,index)=>{
+   const max=TREE_META[key][index][1];
+   if(rank>max) throw new Error(`${TREE_META[key][index][0]}: Rang ${rank} ist höher als maximal ${max}.`);
+  });
+  parsed[key]=ranks;
+ });
+ const total=Object.values(parsed).flat().reduce((a,b)=>a+b,0);
+ if(total>51) throw new Error(`Der Build enthält ${total} Punkte; ein Priester kann maximal 51 ausgeben.`);
+ return {raw,trees:parsed,total,points:Object.fromEntries(keys.map(k=>[k,parsed[k].reduce((a,b)=>a+b,0)]))};
+}
+function importTalentBuild(){
+ try{
+  const b=parseTalentInput($('buildImport').value);importedBuild=b;
+  // Copy relevant talent ranks from the actual in-game tree order.
+  const d=b.trees.disc,h=b.trees.holy;
+  const map={
+   twinDisc:d[2],mentalAgility:d[7],meditation:d[10],impShield:d[9],soulWarding:d[13],
+   penanceTalent:d[14],impRenew:h[1],divineFury:h[4],holyNovaTalent:h[5],impHeal:h[9],
+   bindingTalent:h[11],litany:h[12],guidance:h[14],spiritual:h[15],pomTalent:h[16]
+  };
+  Object.entries(map).forEach(([id,value])=>{
+   const el=$(id);
+   if(el){el.value=value;}
+  });
+  // Talent-only spells are gated from the all-spells comparison if unlearned.
+  $('discPoints').textContent=b.points.disc;$('holyPoints').textContent=b.points.holy;
+  $('shadowPoints').textContent=b.points.shadow;$('totalPoints').textContent=b.total;
+  setStatus(`Talentbuild erkannt: ${b.points.disc}/${b.points.holy}/${b.points.shadow} Punkte (Disziplin/Heilig/Schatten), insgesamt ${b.total}/51. Relevante Talentränge wurden übernommen.`,'ok');
+  recalcAll();
+ }catch(e){setStatus(e.message,'err');}
+}
+function talentRank(tree,index){
+ if(importedBuild) return importedBuild.trees[tree][index]||0;
+ return 0;
+}
+function spellAvailable(s){
+ if(!s.req) return true;
+ if(!importedBuild) return true; // manual talent fields can still be used before import
+ const r=talentRank(s.req.tree,s.req.index);
+ return r>0;
+}
+function selectedTargetCount(s){
+ // Gemeinsame, einfache Standardannahmen für alle Gildenmitglieder:
+ // Gebet der Heilung = 5 Ziele; Gebet der Besserung = maximal 6 Auslösungen;
+ // Bindende Heilung = Priester plus ein Verbündeter.
+ if(s.name==='Gebet der Heilung')return 5;
+ if(s.name==='Gebet der Besserung')return 6; // 1 initial target + up to 5 subsequent jumps.
+ if(s.name==='Bindende Heilung')return 2;
+ if(s.name==='Heilige Nova')return 5;
+ if(s.name==='Lichtbrunnen')return 5;
+ return s.targets||1;
+}
+function rankTalentBonus(spellName){
+ const spiritual=1+[0,.03,.07,.10][Math.min(3,v('spiritual'))];
+ if(spellName==='Erneuerung')return spiritual*(1+[0,.05,.10,.15][Math.min(3,v('impRenew'))]);
+ return spiritual;
+}
+function costAfterTalents(s){
+ let cost=s.mana;
+ if(['Geringe Heilung','Heilen','Große Heilung','Sühne','Gebet der Besserung'].includes(s.name)){
+  cost*=1-.05*v('impHeal');
+ }
+ // Mental Agility ranks: 3%, 7%, 10% for instant-cast spells.
+ if(s.instant || s.mode==='absorb'){
+  cost*=1-[0,.03,.07,.10][Math.min(3,v('mentalAgility'))];
+ }
+ // Soul Warding: Power Word: Shield mana cost -60%.
+ if(s.name==='Machtwort: Schild' && v('soulWarding')>0) cost*=.40;
+ // Litany of Light refund applies when the previous healing spell was different.
+ if($('litanyActive').checked && v('litany')>0){
+  cost=Math.max(0,cost-s.mana*(v('litany')===1?.05:.10));
+ }
+ return cost;
+}
+function evaluate(s,opts={}){
+ const level=v('level'), spirit=v('spirit');
+ const gap=level-s.level;
+ const down=Math.max(0,1-Math.max(0,gap-17)*.05);
+ const base=(s.lo+s.hi)/2;
+ const bonusFromSpirit=spirit*[0,.05,.10,.15,.20,.25][Math.min(5,v('guidance'))];
+ const bonus=v('bonus')+bonusFromSpirit;
+ let coeff=(s.coeff||0)*down;
+ // Lesser Heal has rank-specific coefficients already stored.
+ let heal=base+bonus*coeff;
+ // Instant healing bonus from Twin Disciplines.
+ if(s.instant){
+  heal*=1+.01*v('twinDisc');
+ }
+ // Healing talents multiply the whole heal.
+ heal*=rankTalentBonus(s.name);
+ if(s.mode==='absorb' && v('impShield')>0){
+  heal*=1+[0,.07,.14,.20][Math.min(3,v('impShield'))];
+ }
+ const targets=opts.targets??selectedTargetCount(s);
+ const total=heal*targets;
+ let mana=costAfterTalents(s);
+ let effective=total; // Vergleich ohne vorgegebene Overheal-Kappung.
+ // Average throughput: direct/channel cast time, HoT duration, jumps as maximum
+ // potential only (their real trigger interval is encounter-dependent).
+ let time=s.cast>0?s.cast:(s.mode==='hot'?s.duration:s.mode==='jumps'?30:s.mode==='well'?10:1.5);
+ if(s.name==='Heilen'||s.name==='Große Heilung') time=Math.max(1.5,time-.1*v('divineFury'));
+ const hps=time>0?total/time:0;
+ const critFactor=1+(Math.max(0,Math.min(100,v('crit')))/100)*.5;
+ const expectedHeal=(s.mode==='hot'||s.mode==='absorb'||s.mode==='well')?total:total*critFactor;
+ const hpm=(mana>0)?expectedHeal/mana:null;
+ const effectiveHpm=(mana>0)?expectedHeal/mana:null;
+ const unlocked=spellAvailable(s);
+ return {...s,base,heal,total,expectedHeal,mana,targets,down,hps,hpm,effectiveHpm,time,unlocked};
+}
+function allEvaluated(){
+ return spells.map(s=>evaluate(s));
+}
+function renderRecommendations(){
+ const grouped=new Map();
+ spells.forEach(s=>{
+  if(s.mode==='cooldown') return; // Long cooldown utility spells are not a repeatable heal-rank recommendation.
+  const row=evaluate(s);
+  if(!row.unlocked) return;       // Respect imported talent build.
+  if(!(row.mana>0)) return;       // Ignore zero-cost spells for HPM ranking.
+  if(!grouped.has(s.name)) grouped.set(s.name,[]);
+  grouped.get(s.name).push(row);
+ });
+ const recommended=[];
+ grouped.forEach((rows,name)=>{
+  // Highest effective heal-per-mana rank is the mana-efficient rank for this character.
+  // HPS is retained as a secondary tiebreaker for equal HPM values.
+  rows.sort((a,b)=>(b.effectiveHpm-a.effectiveHpm)||(b.hps-a.hps)||(b.level-a.level));
+  recommended.push(rows[0]);
+ });
+ // Put the rows in a predictable, user-friendly order.
+ const order=['Geringe Heilung','Heilen','Große Heilung','Blitzheilung','Erneuerung','Bindende Heilung','Sühne','Gebet der Heilung','Gebet der Besserung','Heilige Nova','Machtwort: Schild','Lichtbrunnen'];
+ recommended.sort((a,b)=>order.indexOf(a.name)-order.indexOf(b.name));
+ const healingRows=recommended.filter(r=>r.mode!=='absorb');
+ const singleRows=healingRows.filter(r=>r.targets===1 && !['Gebet der Besserung','Lichtbrunnen'].includes(r.name));
+ const groupRows=healingRows.filter(r=>r.targets>1);
+ const bestSingle=[...singleRows].sort((a,b)=>b.effectiveHpm-a.effectiveHpm)[0];
+ const bestBurst=[...singleRows].filter(r=>!['Erneuerung'].includes(r.name)).sort((a,b)=>b.hps-a.hps)[0];
+ const bestGroup=[...groupRows].sort((a,b)=>b.effectiveHpm-a.effectiveHpm)[0];
+ function setCard(titleId,detailId,r,kind){
+  if(!r){$(titleId).textContent='–';$(detailId).textContent='Keine passende Fähigkeit im Build';return;}
+  $(titleId).textContent=`${r.name} · ${r.rank}`;
+  $(detailId).textContent=kind==='hps'
+   ? `${fmt(r.hps)} Heilung/Sek. · ${fmt(r.mana)} Mana`
+   : `${r.effectiveHpm.toFixed(2)} Heilung/Mana · ${fmt(r.total)} Gesamt`;
+ }
+ setCard('bestHpm','bestHpmDetail',bestSingle,'hpm');
+ setCard('bestHps','bestHpsDetail',bestBurst,'hps');
+ setCard('bestGroup','bestGroupDetail',bestGroup,'hpm');
+ $('recommendationResults').innerHTML=recommended.map(r=>{
+  const label=r.mode==='absorb'?'Absorption':r.mode==='hot'?'über Zeit':r.mode==='jumps'?'1 Startziel + max. 5 Sprünge':r.mode==='well'?'bis zu 5 Klicks':'Heilung';
+  const hpsText=(r.mode==='jumps'||r.mode==='well')?'situationsabhängig':fmt(r.hps);
+  return `<tr>
+   <td><strong>${r.name}</strong><div class="muted">${label}</div></td>
+   <td><span class="pill">${r.rank}</span></td>
+   <td>${fmt(r.heal)}</td>
+   <td>${r.targets}</td>
+   <td>${fmt(r.total)}</td>
+   <td>${fmt(r.mana)}</td>
+   <td><strong>${r.effectiveHpm.toFixed(2)}</strong></td>
+   <td>${hpsText}</td>
+  </tr>`;
+ }).join('');
+ const locked=spells.filter(s=>s.req && importedBuild && !spellAvailable(s)).map(s=>s.name);
+ const uniqueLocked=[...new Set(locked)];
+ let note='Je Zauber wird nur der Rang mit der höchsten Heilung pro Mana angezeigt. Bei gleichen Ergebnissen entscheidet die höhere Heilung pro Sekunde.';
+ if(!importedBuild) note+=' Noch kein Talentbuild importiert: Talentgebundene Zauber werden vorläufig mit angezeigt. Für eine skillungsgenaue Empfehlung bitte zuerst den Build importieren.';
+ else if(uniqueLocked.length) note+=` Nicht in deiner Skillung enthalten und deshalb ausgeblendet: ${uniqueLocked.join(', ')}.`;
+ note+=' Gebet der Heilung wird mit 5 Zielen berechnet; Gebet der Besserung mit maximal 6 Heilereignissen: 1 Startziel plus bis zu 5 Sprünge.';
+ $('recommendationNote').textContent=note;
+}
+function renderDetailedRanks(){
+ const groupMap=new Map();
+ spells.forEach(s=>{
+  if(!groupMap.has(s.name))groupMap.set(s.name,[]);
+  groupMap.get(s.name).push(s);
+ });
+ const spellOrder=['Geringe Heilung','Heilen','Große Heilung','Blitzheilung','Erneuerung','Bindende Heilung','Sühne','Gebet der Heilung','Gebet der Besserung','Heilige Nova','Machtwort: Schild','Lichtbrunnen','Göttliche Gnade'];
+ const names=[...groupMap.keys()].sort((a,b)=>{
+  const ia=spellOrder.indexOf(a),ib=spellOrder.indexOf(b);
+  return (ia<0?999:ia)-(ib<0?999:ib);
+ });
+ $('detailedRankGroups').innerHTML=names.map(name=>{
+  const rows=groupMap.get(name).map(s=>evaluate(s));
+  const top=rows.filter(r=>r.unlocked && r.mana>0 && r.mode!=='cooldown')
+    .sort((a,b)=>(b.effectiveHpm-a.effectiveHpm)||(b.hps-a.hps))[0];
+  const note=rows[0].mode==='jumps'
+    ? '1 Startziel + bis zu 5 Sprünge = maximal 6 Heilereignisse.'
+    : rows[0].mode==='channel'
+    ? 'Kanalisierung: gesamte Wirkung über die Kanalisierungszeit.'
+    : rows[0].mode==='hot'
+    ? 'Heilung über Zeit; HPS über die gesamte Laufzeit.'
+    : rows[0].mode==='absorb'
+    ? 'Absorption statt direkter Heilung.'
+    : rows[0].mode==='well'
+    ? 'Maximale theoretische Nutzung von bis zu fünf Klicks.'
+    : '';
+  const tableRows=rows.map(r=>{
+   const isBest=top && r.rank===top.rank;
+   const locked=!r.unlocked;
+   const hpsText=(r.mode==='jumps'||r.mode==='well'||r.mode==='cooldown')?'situationsabhängig':fmt(r.hps);
+   const targetText=r.name==='Gebet der Besserung'?'1 + bis 5 Sprünge (max. 6)':String(r.targets);
+   return `<tr class="${isBest?'recommended-rank':''}">
+    <td>${r.rank}${isBest?' ★':''}</td>
+    <td>${r.level}</td>
+    <td>${fmt(r.base)}</td>
+    <td>${Math.round(r.down*100)} %</td>
+    <td>${fmt(r.heal)}</td>
+    <td>${targetText}</td>
+    <td>${fmt(r.total)}</td>
+    <td>${r.mana>0?fmt(r.mana):'–'}</td>
+    <td>${r.hpm===null?'–':r.hpm.toFixed(2)}</td>
+    <td>${hpsText}</td>
+    <td><span class="rank-status ${locked?'locked':''}">${locked?'Talent fehlt':'verfügbar'}</span></td>
+   </tr>`;
+  }).join('');
+  const summary=top?`Empfehlung: ${top.rank} · ${top.effectiveHpm.toFixed(2)} Heilung/Mana`:`${rows.length} Ränge`;
+  return `<details class="rank-group">
+   <summary><span>${name}<div class="rank-meta">${summary}</div></span></summary>
+   <div class="rank-table-wrap"><table class="rank-table"><thead><tr>
+   <th>Rang</th><th>Ab Level</th><th>Basis Ø</th><th>Downranking</th><th>Heilung je Ziel</th><th>Ziele</th><th>Gesamt</th><th>Mana</th><th>Heal/Mana</th><th>HPS</th><th>Skillung</th>
+   </tr></thead><tbody>${tableRows}</tbody></table></div>
+   ${note?`<div class="rank-disclaimer">${note}</div>`:''}
+  </details>`;
+ }).join('');
+}
+function renderMana(){
+ const spirit=v('spirit'), med=[0,.17,.33,.50][Math.min(3,v('meditation'))];
+ const per2=12.5+spirit/4, mp5per2=v('mp5')*2/5;
+ const fsr=Math.min(100,Math.max(0,v('fsr')))/100;
+ const regen=mp5per2+per2*((1-fsr)+fsr*med);
+ const total=regen*v('mins')*60/2;
+ const ending=v('mana')+total-v('mins')*v('casts')*v('avgCost');
+ $('spiritRegen').textContent=per2.toFixed(1);
+ $('regenTotal').textContent=fmt(total);
+ $('endMana').textContent=fmt(ending);
+ $('oom').textContent=ending>=0?'Mana reicht':'OOM-Risiko';
+}
+function recalcAll(){renderRecommendations();renderDetailedRanks();renderMana();}
+function profileObj(){
+ const o={};inputs.forEach(id=>o[id]=$(id).type==='checkbox'?$(id).checked:$(id).value);
+ o.buildImport=$('buildImport').value;o.importedBuild=importedBuild?importedBuild.raw:null;
+ return o;
+}
+function applyProfile(o){
+ Object.keys(o||{}).forEach(k=>{if($(k)){if($(k).type==='checkbox')$(k).checked=!!o[k];else $(k).value=o[k];}});
+ if(o.importedBuild){$('buildImport').value=o.importedBuild;importTalentBuild();}
+ recalcAll();
+}
+function saveLocal(){localStorage.setItem('wowForeverPriestGuildProfile',JSON.stringify(profileObj()));alert('Profil lokal gespeichert.');}
+function loadLocal(){let o=JSON.parse(localStorage.getItem('wowForeverPriestGuildProfile')||'null');if(o)applyProfile(o);else alert('Kein lokales Profil gespeichert.');}
+function exportProfile(){
+ const blob=new Blob([JSON.stringify(profileObj(),null,2)],{type:'application/json'});
+ const a=document.createElement('a'),url=URL.createObjectURL(blob);a.href=url;
+ a.download=(($('char').value||'Priester').replace(/[^a-z0-9_-]/gi,'_'))+'_Priesterprofil.json';a.click();URL.revokeObjectURL(url);
+}
+function resetProfile(){if(confirm('Alle Eingaben auf neutrale Standardwerte zurücksetzen?'))location.reload();}
+$('importFile').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)return;try{applyProfile(JSON.parse(await f.text()));}catch(err){alert('Profildatei konnte nicht gelesen werden.');}});
+document.querySelectorAll('input,select').forEach(e=>e.addEventListener('input',recalcAll));
+recalcAll();
+</script>
+</body></html>
